@@ -5,7 +5,7 @@ import { WebGPUHDRRenderer } from './renderer-webgpu.js?v=20';
 import { MAX_PARTICLES } from './particles.js?v=20';
 import { SynthAudio } from './audio.js?v=20';
 import { InputController } from './input.js?v=21';
-import { PacifismGame } from './game.js?v=20';
+import { PacifismGame } from './game.js?v=21';
 
 const gameShell = document.getElementById('game-shell');
 const canvasGPU = document.getElementById('game-canvas-gpu');
