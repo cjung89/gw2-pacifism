@@ -11,7 +11,7 @@ import {
   pointToSegmentDistSq,
   segmentsIntersect,
   getMedalForScore,
-} from './entities.js?v=20';
+} from './entities.js?v=21';
 import { NeonGrid } from './grid.js?v=20';
 import { ParticleSystem } from './particles.js?v=20';
 
@@ -895,17 +895,32 @@ export class PacifismGame {
   updateGeoms(dt) {
     const p = this.player;
     const playerSpeed = Math.hypot(p.vx, p.vy);
-    const magnetRadius = 190 + Math.min(60, playerSpeed * 0.13);
+    const magnetRadius = 210 + Math.min(60, playerSpeed * 0.14);
     const magnetRadiusSq = magnetRadius * magnetRadius;
-    const pickupRadiusSq = 25 * 25;
+    const pickupRadiusSq = 32 * 32;
     const drag = Math.exp(-3.4 * dt);
 
     let collectedCount = 0;
 
+    const collectGeom = (index) => {
+      this.geoms.splice(index, 1);
+      this.multiplier += 1;
+      if (this.multiplier > this.peakMultiplier) {
+        this.peakMultiplier = this.multiplier;
+      }
+      this.score += 10 * this.multiplier;
+      this.particleSystem.emitGeomPickup(p.x, p.y);
+      // Warp & illuminate the grid lines lime-green around collected Geoms just like GW2!
+      if (collectedCount === 0) {
+        this.grid.applyExplosiveForce(p.x, p.y, 750, 150, [75, 255, 75], 0.5);
+      }
+      collectedCount++;
+    };
+
     for (let i = this.geoms.length - 1; i >= 0; i--) {
       const g = this.geoms[i];
       g.age += dt;
-      if (g.age >= g.maxLife) {
+      if (!g.magnetized && g.age >= g.maxLife) {
         this.geoms.splice(i, 1);
         continue;
       }
@@ -917,45 +932,49 @@ export class PacifismGame {
       const d2 = dx * dx + dy * dy;
 
       if (d2 < pickupRadiusSq) {
-        this.geoms.splice(i, 1);
-        this.multiplier += 1;
-        if (this.multiplier > this.peakMultiplier) {
-          this.peakMultiplier = this.multiplier;
-        }
-        this.score += 10 * this.multiplier;
-        this.particleSystem.emitGeomPickup(p.x, p.y);
-        // Warp & illuminate the grid lines lime-green around collected Geoms just like GW2!
-        if (collectedCount === 0) {
-          this.grid.applyExplosiveForce(p.x, p.y, 750, 150, [75, 255, 75], 0.5);
-        }
-        collectedCount++;
+        collectGeom(i);
         continue;
       }
 
-      if (d2 < magnetRadiusSq) {
+      if (!g.magnetized && d2 < magnetRadiusSq) {
+        g.magnetized = true;
+      }
+
+      if (g.magnetized) {
+        g.magnetTime += dt;
         const dist = Math.sqrt(d2) || 1;
-        const pull = (1 - dist / magnetRadius) * 2700 + 700;
-        g.vx += (dx / dist) * pull * dt;
-        g.vy += (dy / dist) * pull * dt;
-        const gSpd = Math.hypot(g.vx, g.vy);
-        if (gSpd > 780) {
-          const s = 780 / gSpd;
-          g.vx *= s;
-          g.vy *= s;
-        }
+        const nx = dx / dist;
+        const ny = dy / dist;
+        // Always outpace the ship so latched geoms never fall behind or orbit.
+        const targetSpeed = Math.min(
+          1350,
+          Math.max(playerSpeed + 280, 520 + g.magnetTime * 2200)
+        );
+        const homingBlend = 1 - Math.exp(-(10 + g.magnetTime * 28) * dt);
+        g.vx += (nx * targetSpeed - g.vx) * homingBlend;
+        g.vy += (ny * targetSpeed - g.vy) * homingBlend;
       } else {
         g.vx *= drag;
         g.vy *= drag;
       }
 
+      const prevX = g.x;
+      const prevY = g.y;
       g.x += g.vx * dt;
       g.y += g.vy * dt;
 
-      const pad = 12;
-      if (g.x < pad) { g.x = pad; g.vx = Math.abs(g.vx) * 0.6; }
-      else if (g.x > ARENA_W - pad) { g.x = ARENA_W - pad; g.vx = -Math.abs(g.vx) * 0.6; }
-      if (g.y < pad) { g.y = pad; g.vy = Math.abs(g.vy) * 0.6; }
-      else if (g.y > ARENA_H - pad) { g.y = ARENA_H - pad; g.vy = -Math.abs(g.vy) * 0.6; }
+      if (g.magnetized && pointToSegmentDistSq(p.x, p.y, prevX, prevY, g.x, g.y) < pickupRadiusSq) {
+        collectGeom(i);
+        continue;
+      }
+
+      if (!g.magnetized) {
+        const pad = 12;
+        if (g.x < pad) { g.x = pad; g.vx = Math.abs(g.vx) * 0.6; }
+        else if (g.x > ARENA_W - pad) { g.x = ARENA_W - pad; g.vx = -Math.abs(g.vx) * 0.6; }
+        if (g.y < pad) { g.y = pad; g.vy = Math.abs(g.vy) * 0.6; }
+        else if (g.y > ARENA_H - pad) { g.y = ARENA_H - pad; g.vy = -Math.abs(g.vy) * 0.6; }
+      }
     }
 
     if (collectedCount > 0) {

@@ -223,6 +223,8 @@ export class Geom {
     this.size = 5.8;
     this.age = 0;
     this.maxLife = 7.6;
+    this.magnetized = false;
+    this.magnetTime = 0;
   }
 }
 
