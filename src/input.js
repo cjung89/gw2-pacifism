@@ -6,18 +6,91 @@ export class InputController {
     this.callbacks = callbacks;
     this.keys = new Set();
 
-    // Mouse / touch steering state
+    // Mouse steering state
     this.mouseFollowAlways = false;
     this.pointerDown = false;
     this.pointerClientX = window.innerWidth * 0.5;
     this.pointerClientY = window.innerHeight * 0.5;
     this.hasPointerMoved = false;
 
+    // Floating virtual analog joystick state (touch)
+    this.touchPointerId = null;
+    this.touchOriginX = 0;
+    this.touchOriginY = 0;
+    this.touchKnobX = 0;
+    this.touchKnobY = 0;
+    this.touchVecX = 0;
+    this.touchVecY = 0;
+    this.touchMag = 0;
+    this.joystickMaxRadius = 58;
+    this.joystickDeadzone = 8;
+
     // Gamepad edge-triggered buttons
     this.prevPadStart = false;
     this.prevPadA = false;
 
     this.bindEvents();
+  }
+
+  emitJoystickState() {
+    if (!this.callbacks.onTouchJoystickChange) return;
+    this.callbacks.onTouchJoystickChange({
+      active: this.touchPointerId !== null,
+      originX: this.touchOriginX,
+      originY: this.touchOriginY,
+      knobX: this.touchKnobX,
+      knobY: this.touchKnobY,
+      magnitude: this.touchMag,
+    });
+  }
+
+  resetTouch() {
+    if (this.touchPointerId === null && this.touchMag === 0) return;
+    this.touchPointerId = null;
+    this.touchKnobX = 0;
+    this.touchKnobY = 0;
+    this.touchVecX = 0;
+    this.touchVecY = 0;
+    this.touchMag = 0;
+    this.emitJoystickState();
+  }
+
+  updateTouchJoystick(clientX, clientY) {
+    let dx = clientX - this.touchOriginX;
+    let dy = clientY - this.touchOriginY;
+    let dist = Math.hypot(dx, dy);
+
+    // Dynamic origin follow: dragging past max radius pulls the base behind the thumb
+    // so reversing direction feels instant even if your thumb drifts across the screen.
+    if (dist > this.joystickMaxRadius) {
+      const overflow = dist - this.joystickMaxRadius;
+      const nx = dx / dist;
+      const ny = dy / dist;
+      this.touchOriginX += nx * overflow;
+      this.touchOriginY += ny * overflow;
+      dx = nx * this.joystickMaxRadius;
+      dy = ny * this.joystickMaxRadius;
+      dist = this.joystickMaxRadius;
+    }
+
+    this.touchKnobX = dx;
+    this.touchKnobY = dy;
+
+    if (dist > this.joystickDeadzone) {
+      const scaled = Math.min(
+        1,
+        (dist - this.joystickDeadzone) / (this.joystickMaxRadius - this.joystickDeadzone)
+      );
+      this.touchVecX = (dx / dist) * scaled;
+      this.touchVecY = (dy / dist) * scaled;
+      this.touchMag = scaled;
+    } else {
+      this.touchVecX = 0;
+      this.touchVecY = 0;
+      this.touchMag = 0;
+    }
+
+    this.emitJoystickState();
   }
 
   bindEvents() {
@@ -47,28 +120,74 @@ export class InputController {
     window.addEventListener('blur', () => {
       this.keys.clear();
       this.pointerDown = false;
+      this.resetTouch();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.keys.clear();
+        this.pointerDown = false;
+        this.resetTouch();
+      }
     });
 
     this.canvas.addEventListener('pointerdown', (e) => {
       if (e.target && e.target.tagName !== 'CANVAS') return;
+
+      if (e.pointerType === 'touch') {
+        if (this.callbacks.canStartTouch && !this.callbacks.canStartTouch()) return;
+        // Ignore secondary fingers while the floating joystick is already tracking one
+        if (this.touchPointerId !== null) return;
+        e.preventDefault();
+        this.touchPointerId = e.pointerId;
+        this.touchOriginX = e.clientX;
+        this.touchOriginY = e.clientY;
+        this.touchKnobX = 0;
+        this.touchKnobY = 0;
+        this.touchVecX = 0;
+        this.touchVecY = 0;
+        this.touchMag = 0;
+        this.emitJoystickState();
+        return;
+      }
+
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       this.pointerDown = true;
       this.pointerClientX = e.clientX;
       this.pointerClientY = e.clientY;
       this.hasPointerMoved = true;
-    });
+    }, { passive: false });
 
     window.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') {
+        if (e.pointerId === this.touchPointerId) {
+          e.preventDefault();
+          this.updateTouchJoystick(e.clientX, e.clientY);
+        }
+        return;
+      }
       this.pointerClientX = e.clientX;
       this.pointerClientY = e.clientY;
       this.hasPointerMoved = true;
-    });
+    }, { passive: false });
 
-    window.addEventListener('pointerup', () => {
+    window.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'touch') {
+        if (e.pointerId === this.touchPointerId) {
+          this.resetTouch();
+        }
+        return;
+      }
       this.pointerDown = false;
     });
 
-    window.addEventListener('pointercancel', () => {
+    window.addEventListener('pointercancel', (e) => {
+      if (e.pointerType === 'touch') {
+        if (e.pointerId === this.touchPointerId) {
+          this.resetTouch();
+        }
+        return;
+      }
       this.pointerDown = false;
     });
   }
@@ -77,7 +196,12 @@ export class InputController {
     this.mouseFollowAlways = enabled;
   }
 
+  isTouchJoystickActive() {
+    return this.touchPointerId !== null;
+  }
+
   isMouseSteeringActive() {
+    if (this.isTouchJoystickActive()) return false;
     return this.pointerDown || (this.mouseFollowAlways && this.hasPointerMoved);
   }
 
@@ -137,7 +261,12 @@ export class InputController {
       break;
     }
 
-    // 3. Mouse / Touch Analog Steering (when dragging or Mouse-Follow toggled)
+    // 3. Floating Virtual Analog Joystick (touch)
+    if (this.isTouchJoystickActive()) {
+      return { x: this.touchVecX, y: this.touchVecY };
+    }
+
+    // 4. Mouse Analog Steering (when dragging or Mouse-Follow toggled)
     if (this.isMouseSteeringActive() && player) {
       const target = renderer.screenToArena(this.pointerClientX, this.pointerClientY);
       const dx = target.x - player.x;

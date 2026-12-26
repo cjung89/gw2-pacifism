@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 <body>
   <div id="game-shell">
@@ -150,6 +150,8 @@
         <div class="controls-bar">
           <span><kbd>WASD</kbd> / <kbd>ARROWS</kbd> Move</span>
           <span class="sep">•</span>
+          <span><kbd>TOUCH</kbd> Floating Stick</span>
+          <span class="sep">•</span>
           <span><kbd>MOUSE HOLD</kbd> or <kbd>C</kbd> Analog Steer</span>
           <span class="sep">•</span>
           <span><kbd>GAMEPAD</kbd> Left Stick</span>
@@ -232,6 +234,12 @@
       </div>
     </section>
 
+    <!-- Floating Virtual Analog Joystick (shown on touch during gameplay) -->
+    <div id="touch-joystick" class="touch-joystick" aria-hidden="true">
+      <div class="joystick-base"></div>
+      <div id="touch-joystick-knob" class="joystick-knob"></div>
+    </div>
+
     <!-- Subtle Status Toast -->
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
@@ -247,6 +255,6 @@
     </div>
   </div>
 
-  <script type="module" src="src/main.js?v=20"></script>
+  <script type="module" src="src/main.js?v=21"></script>
 </body>
 </html>
