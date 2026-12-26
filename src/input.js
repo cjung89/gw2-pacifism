@@ -13,7 +13,7 @@ export class InputController {
     this.pointerClientY = window.innerHeight * 0.5;
     this.hasPointerMoved = false;
 
-    // Floating virtual analog joystick state (touch)
+    // Fixed virtual analog joystick state (touch)
     this.touchPointerId = null;
     this.touchOriginX = 0;
     this.touchOriginY = 0;
@@ -24,6 +24,7 @@ export class InputController {
     this.touchMag = 0;
     this.joystickMaxRadius = 58;
     this.joystickDeadzone = 8;
+    this.joystickGrabRadius = 190;
 
     // Gamepad edge-triggered buttons
     this.prevPadStart = false;
@@ -32,12 +33,23 @@ export class InputController {
     this.bindEvents();
   }
 
+  getFixedJoystickOrigin() {
+    if (this.callbacks.getJoystickOrigin) {
+      const origin = this.callbacks.getJoystickOrigin();
+      if (origin && Number.isFinite(origin.x) && Number.isFinite(origin.y)) {
+        return origin;
+      }
+    }
+    return {
+      x: window.innerWidth - 96,
+      y: window.innerHeight - 96,
+    };
+  }
+
   emitJoystickState() {
     if (!this.callbacks.onTouchJoystickChange) return;
     this.callbacks.onTouchJoystickChange({
       active: this.touchPointerId !== null,
-      originX: this.touchOriginX,
-      originY: this.touchOriginY,
       knobX: this.touchKnobX,
       knobY: this.touchKnobY,
       magnitude: this.touchMag,
@@ -60,14 +72,10 @@ export class InputController {
     let dy = clientY - this.touchOriginY;
     let dist = Math.hypot(dx, dy);
 
-    // Dynamic origin follow: dragging past max radius pulls the base behind the thumb
-    // so reversing direction feels instant even if your thumb drifts across the screen.
+    // Fixed joystick: clamp knob strictly to the outer ring without moving the base.
     if (dist > this.joystickMaxRadius) {
-      const overflow = dist - this.joystickMaxRadius;
       const nx = dx / dist;
       const ny = dy / dist;
-      this.touchOriginX += nx * overflow;
-      this.touchOriginY += ny * overflow;
       dx = nx * this.joystickMaxRadius;
       dy = ny * this.joystickMaxRadius;
       dist = this.joystickMaxRadius;
@@ -136,18 +144,17 @@ export class InputController {
 
       if (e.pointerType === 'touch') {
         if (this.callbacks.canStartTouch && !this.callbacks.canStartTouch()) return;
-        // Ignore secondary fingers while the floating joystick is already tracking one
+        // Ignore secondary fingers while the joystick is already tracking one
         if (this.touchPointerId !== null) return;
+        const origin = this.getFixedJoystickOrigin();
+        if (Math.hypot(e.clientX - origin.x, e.clientY - origin.y) > this.joystickGrabRadius) {
+          return;
+        }
         e.preventDefault();
         this.touchPointerId = e.pointerId;
-        this.touchOriginX = e.clientX;
-        this.touchOriginY = e.clientY;
-        this.touchKnobX = 0;
-        this.touchKnobY = 0;
-        this.touchVecX = 0;
-        this.touchVecY = 0;
-        this.touchMag = 0;
-        this.emitJoystickState();
+        this.touchOriginX = origin.x;
+        this.touchOriginY = origin.y;
+        this.updateTouchJoystick(e.clientX, e.clientY);
         return;
       }
 

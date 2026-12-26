@@ -4,7 +4,7 @@ import { ARENA_W, ARENA_H, getMedalForScore, getNextMedal } from './entities.js?
 import { WebGPUHDRRenderer } from './renderer-webgpu.js?v=20';
 import { MAX_PARTICLES } from './particles.js?v=20';
 import { SynthAudio } from './audio.js?v=20';
-import { InputController } from './input.js?v=21';
+import { InputController } from './input.js?v=22';
 import { PacifismGame } from './game.js?v=21';
 
 const gameShell = document.getElementById('game-shell');
@@ -146,6 +146,11 @@ async function boot() {
     canStartTouch() {
       return Boolean(game && game.mode === 'playing');
     },
+    getJoystickOrigin() {
+      if (!touchJoystickEl) return null;
+      const rect = touchJoystickEl.getBoundingClientRect();
+      return { x: rect.left, y: rect.top };
+    },
     onTouchJoystickChange(state) {
       if (!touchJoystickEl || !touchJoystickKnobEl) return;
       if (!state.active) {
@@ -155,7 +160,6 @@ async function boot() {
       }
       touchJoystickEl.classList.add('active');
       touchJoystickEl.classList.toggle('max', state.magnitude >= 0.96);
-      touchJoystickEl.style.transform = `translate3d(${state.originX}px, ${state.originY}px, 0px)`;
       touchJoystickKnobEl.style.transform = `translate3d(${state.knobX}px, ${state.knobY}px, 0px)`;
     },
   });
@@ -163,6 +167,9 @@ async function boot() {
   function setOverlayState(mode) {
     if (mode !== 'playing') {
       input.resetTouch();
+    }
+    if (touchJoystickEl) {
+      touchJoystickEl.classList.toggle('visible', mode === 'playing');
     }
     overlayTitle.classList.toggle('hidden', mode !== 'title');
     overlayPause.classList.toggle('hidden', mode !== 'paused');
