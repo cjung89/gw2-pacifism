@@ -70,7 +70,7 @@ export class Player {
     this.vx = 0;
     this.vy = 0;
     this.angle = -Math.PI * 0.5;
-    this.maxSpeed = 495;
+    this.maxSpeed = 405;
     this.hitRadius = 8.4;
     this.alive = true;
     this.invulnTimer = 1.1; // Short spawn grace at start of run

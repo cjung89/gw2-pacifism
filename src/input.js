@@ -22,9 +22,9 @@ export class InputController {
     this.touchVecX = 0;
     this.touchVecY = 0;
     this.touchMag = 0;
-    this.joystickMaxRadius = 58;
-    this.joystickDeadzone = 8;
-    this.joystickGrabRadius = 190;
+    this.joystickMaxRadius = 82;
+    this.joystickDeadzone = 11;
+    this.joystickGrabRadius = 230;
 
     // Gamepad edge-triggered buttons
     this.prevPadStart = false;
@@ -41,8 +41,8 @@ export class InputController {
       }
     }
     return {
-      x: window.innerWidth - 96,
-      y: window.innerHeight - 96,
+      x: window.innerWidth - 116,
+      y: window.innerHeight - 116,
     };
   }
 
