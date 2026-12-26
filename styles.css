@@ -225,7 +225,7 @@ body {
 
 .hud-controls {
   position: fixed;
-  right: 14px;
+  left: 14px;
   bottom: 12px;
   display: flex;
   gap: 5px;
@@ -829,7 +829,7 @@ body {
 .perf-hud {
   position: absolute;
   left: 14px;
-  bottom: 12px;
+  bottom: 54px;
   padding: 6px 11px;
   border-radius: 8px;
   background: rgba(4, 10, 26, 0.78);
@@ -869,21 +869,28 @@ body {
   }
 }
 
-/* ---------------- FLOATING TOUCH JOYSTICK ---------------- */
+/* ---------------- FIXED BOTTOM-RIGHT TOUCH JOYSTICK ---------------- */
 .touch-joystick {
   position: fixed;
-  top: 0;
-  left: 0;
+  right: calc(96px + env(safe-area-inset-right, 0px));
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   width: 0;
   height: 0;
   pointer-events: none;
   z-index: 12;
   opacity: 0;
   transition: opacity 0.14s ease-out;
-  will-change: transform, opacity;
+  will-change: opacity;
 }
 
-.touch-joystick.active {
+@media (pointer: coarse), (hover: none) {
+  .touch-joystick.visible {
+    opacity: 0.48;
+  }
+}
+
+.touch-joystick.active,
+.touch-joystick.visible.active {
   opacity: 1;
 }
 
