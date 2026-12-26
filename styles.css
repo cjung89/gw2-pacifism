@@ -28,9 +28,11 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
   background: var(--bg-void);
   color: var(--text);
   font-family: var(--font-ui);
+  -webkit-touch-callout: none;
 }
 
 #game-shell {
@@ -39,6 +41,7 @@ body {
   height: 100vh;
   overflow: hidden;
   background: #000000;
+  touch-action: none;
 }
 
 #game-canvas-gpu {
@@ -821,4 +824,85 @@ body {
   .hud-stats-mini {
     gap: 12px;
   }
+}
+
+/* ---------------- FLOATING TOUCH JOYSTICK ---------------- */
+.touch-joystick {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 12;
+  opacity: 0;
+  transition: opacity 0.14s ease-out;
+  will-change: transform, opacity;
+}
+
+.touch-joystick.active {
+  opacity: 1;
+}
+
+.joystick-base {
+  position: absolute;
+  width: 116px;
+  height: 116px;
+  margin-left: -58px;
+  margin-top: -58px;
+  border-radius: 50%;
+  border: 2px solid rgba(34, 211, 255, 0.55);
+  background: radial-gradient(circle, rgba(34, 211, 255, 0.08) 0%, rgba(4, 10, 26, 0.34) 72%, rgba(34, 211, 255, 0.18) 100%);
+  box-shadow:
+    0 0 18px rgba(34, 211, 255, 0.28),
+    inset 0 0 20px rgba(34, 211, 255, 0.12);
+}
+
+.joystick-base::before,
+.joystick-base::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: rgba(159, 241, 255, 0.24);
+  transform: translate(-50%, -50%);
+}
+
+.joystick-base::before {
+  width: 14px;
+  height: 1.5px;
+}
+
+.joystick-base::after {
+  width: 1.5px;
+  height: 14px;
+}
+
+.joystick-knob {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  margin-left: -23px;
+  margin-top: -23px;
+  border-radius: 50%;
+  border: 2px solid rgba(159, 241, 255, 0.9);
+  background: radial-gradient(circle at 38% 34%, rgba(205, 248, 255, 0.52) 0%, rgba(34, 211, 255, 0.32) 55%, rgba(12, 48, 86, 0.55) 100%);
+  box-shadow:
+    0 0 16px rgba(34, 211, 255, 0.65),
+    inset 0 0 10px rgba(255, 255, 255, 0.25);
+  will-change: transform;
+}
+
+.touch-joystick.max .joystick-base {
+  border-color: rgba(87, 255, 154, 0.72);
+  box-shadow:
+    0 0 22px rgba(87, 255, 154, 0.34),
+    inset 0 0 22px rgba(34, 211, 255, 0.16);
+}
+
+.touch-joystick.max .joystick-knob {
+  border-color: rgba(175, 255, 210, 0.96);
+  box-shadow:
+    0 0 20px rgba(87, 255, 154, 0.78),
+    inset 0 0 10px rgba(255, 255, 255, 0.35);
 }
