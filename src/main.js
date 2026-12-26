@@ -52,6 +52,8 @@ const btnDiff2m = document.getElementById('btn-diff-2m');
 const btnResume = document.getElementById('btn-resume');
 const btnPauseRestart = document.getElementById('btn-pause-restart');
 const btnPauseMenu = document.getElementById('btn-pause-menu');
+const btnTitleReload = document.getElementById('btn-title-reload');
+const btnPauseReload = document.getElementById('btn-pause-reload');
 const btnRetry = document.getElementById('btn-retry');
 const btnGoMenu = document.getElementById('btn-go-menu');
 const btnPause = document.getElementById('btn-pause');
@@ -305,6 +307,30 @@ async function boot() {
     showToast(seconds >= 120 ? 'DIFFICULTY: 2:00 MAYHEM' : 'DIFFICULTY: STANDARD (0:00)');
   }
 
+  async function hardReloadApp(triggerBtn) {
+    if (triggerBtn) triggerBtn.disabled = true;
+    showToast('REFRESHING TO LATEST VERSION…');
+    try {
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((reg) => reg.unregister()));
+      }
+    } catch {
+      // ignore SW cleanup errors
+    }
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((key) => caches.delete(key)));
+      }
+    } catch {
+      // ignore cache cleanup errors
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.set('v', String(Date.now()));
+    window.location.replace(url.toString());
+  }
+
   if (btnDiffStd) btnDiffStd.addEventListener('click', () => setStartDifficulty(0));
   if (btnDiff2m) btnDiff2m.addEventListener('click', () => setStartDifficulty(120));
 
@@ -313,6 +339,8 @@ async function boot() {
   btnResume.addEventListener('click', () => game.resume());
   btnPauseRestart.addEventListener('click', () => game.startRun());
   btnPauseMenu.addEventListener('click', () => game.returnToTitle());
+  if (btnTitleReload) btnTitleReload.addEventListener('click', () => hardReloadApp(btnTitleReload));
+  if (btnPauseReload) btnPauseReload.addEventListener('click', () => hardReloadApp(btnPauseReload));
   btnGoMenu.addEventListener('click', () => game.returnToTitle());
   btnPause.addEventListener('click', () => {
     if (game.mode === 'playing') game.pause();

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 <body>
   <div id="game-shell">
@@ -159,6 +159,16 @@
           <span><kbd>P</kbd> Pause</span>
         </div>
 
+        <div class="title-util-row">
+          <button id="btn-title-reload" class="btn-util-sm btn-reload" type="button" title="Clear cache and reload latest version" aria-label="Reload and update app">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10" />
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+            </svg>
+            <span>RELOAD / UPDATE</span>
+          </button>
+        </div>
+
         <div id="title-best-bar" class="best-bar hidden">
           <span>PERSONAL BEST:</span>
           <strong id="title-best-score">0</strong>
@@ -176,6 +186,13 @@
           <button id="btn-resume" class="btn-primary">RESUME <span class="key-hint">ESC / P</span></button>
           <button id="btn-pause-restart" class="btn-secondary">RESTART RUN <span class="key-hint">R</span></button>
           <button id="btn-pause-menu" class="btn-ghost">MAIN MENU</button>
+          <button id="btn-pause-reload" class="btn-ghost btn-reload" type="button" title="Clear cache and reload latest version">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10" />
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+            </svg>
+            <span>RELOAD / UPDATE</span>
+          </button>
         </div>
       </div>
     </section>
@@ -255,6 +272,6 @@
     </div>
   </div>
 
-  <script type="module" src="src/main.js?v=21"></script>
+  <script type="module" src="src/main.js?v=22"></script>
 </body>
 </html>
