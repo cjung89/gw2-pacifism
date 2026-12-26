@@ -419,7 +419,7 @@ export class PacifismGame {
       } else if (roll < 0.86) {
         this.spawnPerimeterWave(Math.min(56, Math.floor(waveSize * 1.15)), baseSpeed, spawnDur);
       } else {
-        this.spawnRingFormation(Math.min(44, Math.floor(waveSize * 0.95)), baseSpeed, spawnDur);
+        this.spawnRingFormation(Math.min(28, Math.floor(waveSize * 0.85)), baseSpeed, spawnDur);
       }
     } else {
       // Full GW2 Mayhem phase (1:15+): unlocks 4-corner ambushes & opposing dual-wall sweeps!
@@ -437,7 +437,7 @@ export class PacifismGame {
         this.spawnPerimeterWave(perWall, baseSpeed, spawnDur, side);
         this.spawnPerimeterWave(perWall, baseSpeed, spawnDur, side + 1);
       } else if (roll < 0.88) {
-        this.spawnRingFormation(Math.min(54, Math.floor(waveSize * 0.85)), baseSpeed, spawnDur);
+        this.spawnRingFormation(Math.min(34, Math.floor(waveSize * 0.72)), baseSpeed, spawnDur);
       } else {
         this.spawnCornerSwarm(waveSize, baseSpeed, spawnDur);
       }
@@ -521,16 +521,26 @@ export class PacifismGame {
   }
 
   spawnRingFormation(count, speed, spawnDur = 0.9) {
-    const ringR = 290;
+    const ringR = 360;
     const cx = Math.max(ringR + 40, Math.min(ARENA_W - ringR - 40, this.player.x));
     const cy = Math.max(ringR + 40, Math.min(ARENA_H - ringR - 40, this.player.y));
     const offset = Math.random() * Math.PI * 2;
+    const ringSpawnDur = Math.max(spawnDur + 0.35, 1.15);
+    // Leave two wide opposite escape gaps (~37° each, ~226u wide) so the ring is always fair to break out of.
+    const gapHalfAngle = 0.32;
     for (let i = 0; i < count; i++) {
-      const a = offset + (i / count) * Math.PI * 2;
+      const rel = (i / count) * Math.PI * 2;
+      const distGap1 = Math.min(rel, Math.PI * 2 - rel);
+      const distGap2 = Math.abs(rel - Math.PI);
+      if (distGap1 < gapHalfAngle || distGap2 < gapHalfAngle) continue;
+
+      const a = offset + rel;
       const x = cx + Math.cos(a) * ringR;
       const y = cy + Math.sin(a) * ringR;
-      if (Math.hypot(x - this.player.x, y - this.player.y) < 190) continue;
-      this.enemies.push(new BlueDiamond(x, y, speed * (0.96 + Math.random() * 0.08), spawnDur));
+      if (Math.hypot(x - this.player.x, y - this.player.y) < 220) continue;
+      this.enemies.push(
+        new BlueDiamond(x, y, speed * (0.88 + Math.random() * 0.08), ringSpawnDur)
+      );
     }
   }
 
