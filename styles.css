@@ -567,6 +567,49 @@ body {
   opacity: 0.4;
 }
 
+.title-util-row {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.btn-util-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(142, 164, 201, 0.24);
+  background: rgba(8, 16, 38, 0.55);
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-util-sm:hover {
+  color: #e9f7ff;
+  border-color: rgba(34, 211, 255, 0.55);
+  box-shadow: 0 0 12px rgba(34, 211, 255, 0.25);
+}
+
+.btn-util-sm:active {
+  transform: scale(0.97);
+}
+
+.btn-reload svg {
+  flex-shrink: 0;
+}
+
+.btn-util-sm:disabled,
+.btn-ghost:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .best-bar {
   margin-top: 16px;
   padding-top: 14px;
