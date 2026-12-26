@@ -11,7 +11,7 @@ import {
   pointToSegmentDistSq,
   segmentsIntersect,
   getMedalForScore,
-} from './entities.js?v=21';
+} from './entities.js?v=22';
 import { NeonGrid } from './grid.js?v=20';
 import { ParticleSystem } from './particles.js?v=20';
 
@@ -395,8 +395,8 @@ export class PacifismGame {
     }
 
     // Relentless GW2 Pacifism marathon curve (continues scaling hard past 4-5+ minutes!)
-    // Speed: 210 u/s -> ~285 @ 1m -> ~345 @ 2m -> ~385 @ 3m -> asymptotically approaches 415 u/s (~84% ship speed)
-    const baseSpeed = 210 + 205 * (1 - Math.exp(-t / 135));
+    // Speed: 172 u/s -> ~232 @ 1m -> ~281 @ 2m -> ~314 @ 3m -> asymptotically approaches 340 u/s (~84% ship speed)
+    const baseSpeed = 172 + 168 * (1 - Math.exp(-t / 135));
     // Wave size: 10 @ 0:00 -> ~34 @ 1m -> ~58 @ 2m -> 88 @ 3:15+
     const waveSize = Math.min(88, Math.floor(10 + t * 0.4));
     // Spawn cadence: 2.35s @ 0:00 -> 1.45s @ 1m -> 0.92s @ 2m -> 0.60s @ 3:30+
@@ -895,9 +895,9 @@ export class PacifismGame {
   updateGeoms(dt) {
     const p = this.player;
     const playerSpeed = Math.hypot(p.vx, p.vy);
-    const magnetRadius = 210 + Math.min(60, playerSpeed * 0.14);
+    const magnetRadius = 115 + Math.min(35, playerSpeed * 0.08);
     const magnetRadiusSq = magnetRadius * magnetRadius;
-    const pickupRadiusSq = 32 * 32;
+    const pickupRadiusSq = 26 * 26;
     const drag = Math.exp(-3.4 * dt);
 
     let collectedCount = 0;
@@ -947,8 +947,8 @@ export class PacifismGame {
         const ny = dy / dist;
         // Always outpace the ship so latched geoms never fall behind or orbit.
         const targetSpeed = Math.min(
-          1350,
-          Math.max(playerSpeed + 280, 520 + g.magnetTime * 2200)
+          1100,
+          Math.max(playerSpeed + 220, 440 + g.magnetTime * 1650)
         );
         const homingBlend = 1 - Math.exp(-(10 + g.magnetTime * 28) * dt);
         g.vx += (nx * targetSpeed - g.vx) * homingBlend;

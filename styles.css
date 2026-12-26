@@ -872,8 +872,8 @@ body {
 /* ---------------- FIXED BOTTOM-RIGHT TOUCH JOYSTICK ---------------- */
 .touch-joystick {
   position: fixed;
-  right: calc(96px + env(safe-area-inset-right, 0px));
-  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  right: calc(116px + env(safe-area-inset-right, 0px));
+  bottom: calc(116px + env(safe-area-inset-bottom, 0px));
   width: 0;
   height: 0;
   pointer-events: none;
@@ -896,16 +896,16 @@ body {
 
 .joystick-base {
   position: absolute;
-  width: 116px;
-  height: 116px;
-  margin-left: -58px;
-  margin-top: -58px;
+  width: 164px;
+  height: 164px;
+  margin-left: -82px;
+  margin-top: -82px;
   border-radius: 50%;
   border: 2px solid rgba(34, 211, 255, 0.55);
   background: radial-gradient(circle, rgba(34, 211, 255, 0.08) 0%, rgba(4, 10, 26, 0.34) 72%, rgba(34, 211, 255, 0.18) 100%);
   box-shadow:
-    0 0 18px rgba(34, 211, 255, 0.28),
-    inset 0 0 20px rgba(34, 211, 255, 0.12);
+    0 0 22px rgba(34, 211, 255, 0.28),
+    inset 0 0 24px rgba(34, 211, 255, 0.12);
 }
 
 .joystick-base::before,
@@ -919,27 +919,27 @@ body {
 }
 
 .joystick-base::before {
-  width: 14px;
+  width: 18px;
   height: 1.5px;
 }
 
 .joystick-base::after {
   width: 1.5px;
-  height: 14px;
+  height: 18px;
 }
 
 .joystick-knob {
   position: absolute;
-  width: 46px;
-  height: 46px;
-  margin-left: -23px;
-  margin-top: -23px;
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  margin-top: -32px;
   border-radius: 50%;
   border: 2px solid rgba(159, 241, 255, 0.9);
   background: radial-gradient(circle at 38% 34%, rgba(205, 248, 255, 0.52) 0%, rgba(34, 211, 255, 0.32) 55%, rgba(12, 48, 86, 0.55) 100%);
   box-shadow:
-    0 0 16px rgba(34, 211, 255, 0.65),
-    inset 0 0 10px rgba(255, 255, 255, 0.25);
+    0 0 18px rgba(34, 211, 255, 0.65),
+    inset 0 0 12px rgba(255, 255, 255, 0.25);
   will-change: transform;
 }
 
