@@ -1,11 +1,11 @@
 // Main entrypoint: pure WebGPU HDR Compute engine for Geometry Wars 2: Pacifism
 
-import { ARENA_W, ARENA_H, getMedalForScore, getNextMedal } from './entities.js?v=22';
+import { ARENA_W, ARENA_H, getMedalForScore, getNextMedal } from './entities.js?v=23';
 import { WebGPUHDRRenderer } from './renderer-webgpu.js?v=21';
 import { MAX_PARTICLES } from './particles.js?v=20';
 import { SynthAudio } from './audio.js?v=20';
-import { InputController } from './input.js?v=24';
-import { PacifismGame } from './game.js?v=23';
+import { InputController } from './input.js?v=25';
+import { PacifismGame } from './game.js?v=24';
 
 const gameShell = document.getElementById('game-shell');
 const canvasGPU = document.getElementById('game-canvas-gpu');

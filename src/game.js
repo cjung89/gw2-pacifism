@@ -11,7 +11,7 @@ import {
   pointToSegmentDistSq,
   segmentsIntersect,
   getMedalForScore,
-} from './entities.js?v=22';
+} from './entities.js?v=23';
 import { NeonGrid } from './grid.js?v=20';
 import { ParticleSystem } from './particles.js?v=20';
 
@@ -899,6 +899,7 @@ export class PacifismGame {
     const magnetRadiusSq = magnetRadius * magnetRadius;
     const pickupRadiusSq = 26 * 26;
     const drag = Math.exp(-3.4 * dt);
+    this.geomGridPulseCooldown = Math.max(0, (this.geomGridPulseCooldown || 0) - dt);
 
     let collectedCount = 0;
 
@@ -910,9 +911,10 @@ export class PacifismGame {
       }
       this.score += 10 * this.multiplier;
       this.particleSystem.emitGeomPickup(p.x, p.y);
-      // Warp & illuminate the grid lines lime-green around collected Geoms just like GW2!
-      if (collectedCount === 0) {
-        this.grid.applyExplosiveForce(p.x, p.y, 750, 150, [75, 255, 75], 0.5);
+      // Subtle, rate-limited emerald ripple so vacuuming swarms stays readable.
+      if (collectedCount === 0 && this.geomGridPulseCooldown <= 0) {
+        this.grid.applyExplosiveForce(p.x, p.y, 220, 85, [45, 165, 65], 0.18);
+        this.geomGridPulseCooldown = 0.14;
       }
       collectedCount++;
     };
