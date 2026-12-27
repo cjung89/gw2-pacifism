@@ -1583,8 +1583,8 @@ export class WebGPUHDRRenderer {
   resize() {
     const dev = this.device;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.viewW = Math.max(1, window.innerWidth);
-    this.viewH = Math.max(1, window.innerHeight);
+    this.viewW = Math.max(1, Math.round(this.canvas.clientWidth || window.innerWidth));
+    this.viewH = Math.max(1, Math.round(this.canvas.clientHeight || window.innerHeight));
 
     this.pixelW = Math.max(1, Math.floor(this.viewW * this.dpr));
     this.pixelH = Math.max(1, Math.floor(this.viewH * this.dpr));

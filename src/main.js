@@ -1,16 +1,17 @@
 // Main entrypoint: pure WebGPU HDR Compute engine for Geometry Wars 2: Pacifism
 
 import { ARENA_W, ARENA_H, getMedalForScore, getNextMedal } from './entities.js?v=22';
-import { WebGPUHDRRenderer } from './renderer-webgpu.js?v=20';
+import { WebGPUHDRRenderer } from './renderer-webgpu.js?v=21';
 import { MAX_PARTICLES } from './particles.js?v=20';
 import { SynthAudio } from './audio.js?v=20';
-import { InputController } from './input.js?v=23';
+import { InputController } from './input.js?v=24';
 import { PacifismGame } from './game.js?v=23';
 
 const gameShell = document.getElementById('game-shell');
 const canvasGPU = document.getElementById('game-canvas-gpu');
 const overlayCanvas = document.getElementById('overlay-canvas');
 const touchJoystickEl = document.getElementById('touch-joystick');
+const touchJoystickBaseEl = touchJoystickEl ? touchJoystickEl.querySelector('.joystick-base') : null;
 const touchJoystickKnobEl = document.getElementById('touch-joystick-knob');
 
 // HUD & Overlay Elements
@@ -358,7 +359,25 @@ async function boot() {
   btnMouseMode.addEventListener('click', toggleMouseMode);
   if (btnPerf) btnPerf.addEventListener('click', togglePerfHud);
 
-  window.addEventListener('resize', () => renderer.resize());
+  const handleViewportChange = () => {
+    renderer.resize();
+    input.syncJoystickMetrics();
+  };
+  let orientTimerA = null;
+  let orientTimerB = null;
+  const handleOrientationChange = () => {
+    handleViewportChange();
+    if (orientTimerA) clearTimeout(orientTimerA);
+    if (orientTimerB) clearTimeout(orientTimerB);
+    orientTimerA = setTimeout(handleViewportChange, 120);
+    orientTimerB = setTimeout(handleViewportChange, 320);
+  };
+  window.addEventListener('resize', handleViewportChange);
+  window.addEventListener('orientationchange', handleOrientationChange);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', handleViewportChange);
+  }
+  input.syncJoystickMetrics();
 
   let prevScore = -1;
   let prevMult = -1;
