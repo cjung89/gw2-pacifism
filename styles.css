@@ -912,7 +912,16 @@ body {
   margin-top: -82px;
   border-radius: 50%;
   border: 2px solid rgba(34, 211, 255, 0.55);
-  background: radial-gradient(circle, rgba(34, 211, 255, 0.08) 0%, rgba(4, 10, 26, 0.34) 72%, rgba(34, 211, 255, 0.18) 100%);
+  background: radial-gradient(
+    circle,
+    rgba(34, 211, 255, 0.06) 0%,
+    rgba(34, 211, 255, 0.06) 48.5%,
+    rgba(159, 241, 255, 0.28) 49.5%,
+    rgba(159, 241, 255, 0.28) 51%,
+    rgba(4, 10, 26, 0.34) 52%,
+    rgba(4, 10, 26, 0.34) 72%,
+    rgba(34, 211, 255, 0.18) 100%
+  );
   box-shadow:
     0 0 22px rgba(34, 211, 255, 0.28),
     inset 0 0 24px rgba(34, 211, 255, 0.12);

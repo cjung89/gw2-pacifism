@@ -23,7 +23,7 @@ export class InputController {
     this.touchVecY = 0;
     this.touchMag = 0;
     this.joystickMaxRadius = 82;
-    this.joystickDeadzone = 11;
+    this.joystickDeadzone = 6;
     this.joystickGrabRadius = 230;
 
     // Gamepad edge-triggered buttons
@@ -38,7 +38,7 @@ export class InputController {
     const radius = this.callbacks.getJoystickRadius();
     if (!Number.isFinite(radius) || radius < 30) return;
     this.joystickMaxRadius = radius;
-    this.joystickDeadzone = Math.max(7, Math.round(radius * 0.135));
+    this.joystickDeadzone = Math.max(4, Math.round(radius * 0.07));
     this.joystickGrabRadius = Math.max(150, Math.round(radius * 2.8));
   }
 
@@ -82,7 +82,7 @@ export class InputController {
     let dy = clientY - this.touchOriginY;
     let dist = Math.hypot(dx, dy);
 
-    // Fixed joystick: clamp knob strictly to the outer ring without moving the base.
+    // Fixed joystick visual: clamp knob strictly to outer ring without moving the base.
     if (dist > this.joystickMaxRadius) {
       const nx = dx / dist;
       const ny = dy / dist;
@@ -95,10 +95,12 @@ export class InputController {
     this.touchKnobY = dy;
 
     if (dist > this.joystickDeadzone) {
-      const scaled = Math.min(
+      const raw = Math.min(
         1,
         (dist - this.joystickDeadzone) / (this.joystickMaxRadius - this.joystickDeadzone)
       );
+      // Precision curve: gentle micro-control in the inner half, full speed at the rim.
+      const scaled = 0.2 * raw + 0.8 * raw * raw;
       this.touchVecX = (dx / dist) * scaled;
       this.touchVecY = (dy / dist) * scaled;
       this.touchMag = scaled;
@@ -163,9 +165,16 @@ export class InputController {
         }
         e.preventDefault();
         this.touchPointerId = e.pointerId;
-        this.touchOriginX = origin.x;
-        this.touchOriginY = origin.y;
-        this.updateTouchJoystick(e.clientX, e.clientY);
+        // Relative landing neutral: wherever the thumb lands inside the corner grab zone
+        // starts at (0, 0) so off-center taps never jerk the ship.
+        this.touchOriginX = e.clientX;
+        this.touchOriginY = e.clientY;
+        this.touchKnobX = 0;
+        this.touchKnobY = 0;
+        this.touchVecX = 0;
+        this.touchVecY = 0;
+        this.touchMag = 0;
+        this.emitJoystickState();
         return;
       }
 
