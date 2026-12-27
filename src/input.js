@@ -33,6 +33,15 @@ export class InputController {
     this.bindEvents();
   }
 
+  syncJoystickMetrics() {
+    if (!this.callbacks.getJoystickRadius) return;
+    const radius = this.callbacks.getJoystickRadius();
+    if (!Number.isFinite(radius) || radius < 30) return;
+    this.joystickMaxRadius = radius;
+    this.joystickDeadzone = Math.max(7, Math.round(radius * 0.135));
+    this.joystickGrabRadius = Math.max(150, Math.round(radius * 2.8));
+  }
+
   getFixedJoystickOrigin() {
     if (this.callbacks.getJoystickOrigin) {
       const origin = this.callbacks.getJoystickOrigin();
@@ -40,9 +49,10 @@ export class InputController {
         return origin;
       }
     }
+    const edgeOffset = this.joystickMaxRadius + 28;
     return {
-      x: window.innerWidth - 116,
-      y: window.innerHeight - 116,
+      x: window.innerWidth - edgeOffset,
+      y: window.innerHeight - edgeOffset,
     };
   }
 
@@ -146,6 +156,7 @@ export class InputController {
         if (this.callbacks.canStartTouch && !this.callbacks.canStartTouch()) return;
         // Ignore secondary fingers while the joystick is already tracking one
         if (this.touchPointerId !== null) return;
+        this.syncJoystickMetrics();
         const origin = this.getFixedJoystickOrigin();
         if (Math.hypot(e.clientX - origin.x, e.clientY - origin.y) > this.joystickGrabRadius) {
           return;
