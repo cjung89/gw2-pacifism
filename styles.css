@@ -1028,8 +1028,41 @@ body {
   }
 
   .gameover-panel {
-    width: min(640px, 100%);
-    padding: 12px 18px;
+    width: min(760px, 100%);
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    grid-template-areas:
+      'badge badge'
+      'heading heading'
+      'score leaderboard'
+      'stats leaderboard'
+      'cta cta';
+    gap: 7px 14px;
+    align-items: start;
+  }
+
+  .gameover-panel:has(.leaderboard-wrap.hidden) {
+    width: min(560px, 100%);
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'badge'
+      'heading'
+      'score'
+      'stats'
+      'cta';
+  }
+
+  .gameover-panel .record-badge {
+    grid-area: badge;
+    justify-self: center;
+    margin-bottom: 0;
+    padding: 2px 12px;
+    font-size: 10px;
+  }
+
+  .gameover-panel .gameover-heading {
+    grid-area: heading;
   }
 
   .title-eyebrow {
@@ -1141,36 +1174,77 @@ body {
   }
 
   .final-score-wrap {
-    margin: 8px 0 10px;
-    padding: 8px 12px;
+    grid-area: score;
+    margin: 0;
+    padding: 7px 12px;
   }
 
   .final-score-num {
-    font-size: 28px;
-    margin: 1px 0 4px;
+    font-size: 26px;
+    margin: 1px 0 3px;
+  }
+
+  .go-medal-badge {
+    padding: 2px 8px;
+    font-size: 9px;
   }
 
   .stats-grid {
+    grid-area: stats;
     grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+    gap: 5px;
   }
 
   .stat-cell {
-    padding: 6px 8px;
-    gap: 2px;
+    padding: 5px 6px;
+    gap: 1px;
+  }
+
+  .stat-label {
+    font-size: 8px;
   }
 
   .stat-val {
-    font-size: 13px;
+    font-size: 12px;
+  }
+
+  .stat-val.red {
+    font-size: 11px;
   }
 
   .leaderboard-wrap {
-    margin-top: 8px;
-    padding: 6px 10px;
+    grid-area: leaderboard;
+    align-self: stretch;
+    margin-top: 0;
+    padding: 7px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .leaderboard-title {
+    font-size: 9px;
+    margin-bottom: 4px;
+  }
+
+  .leaderboard-list {
+    gap: 2px;
+  }
+
+  .leaderboard-list li {
+    font-size: 11px;
+    padding: 3px 5px;
+    gap: 8px;
+  }
+
+  .lb-mult,
+  .lb-time {
+    font-size: 10px;
   }
 
   .dual-cta {
-    margin-top: 10px;
+    grid-area: cta;
+    margin-top: 2px;
   }
 
   .toast {
