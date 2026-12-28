@@ -99,8 +99,8 @@ export class InputController {
         1,
         (dist - this.joystickDeadzone) / (this.joystickMaxRadius - this.joystickDeadzone)
       );
-      // Precision curve: gentle micro-control in the inner half, full speed at the rim.
-      const scaled = 0.2 * raw + 0.8 * raw * raw;
+      // Balanced curve: smoother inner control without feeling sluggish (0.39 at half stick).
+      const scaled = 0.55 * raw + 0.45 * raw * raw;
       this.touchVecX = (dx / dist) * scaled;
       this.touchVecY = (dy / dist) * scaled;
       this.touchMag = scaled;
