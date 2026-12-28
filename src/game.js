@@ -417,7 +417,7 @@ export class PacifismGame {
         this.spawnCornerSwarm(half, baseSpeed, spawnDur);
         this.spawnCornerSwarm(half, baseSpeed, spawnDur);
       } else if (roll < 0.86) {
-        this.spawnPerimeterWave(Math.min(56, Math.floor(waveSize * 1.15)), baseSpeed, spawnDur);
+        this.spawnPerimeterWave(Math.min(26, Math.max(12, Math.floor(waveSize * 0.65))), baseSpeed, spawnDur);
       } else {
         this.spawnRingFormation(Math.min(28, Math.floor(waveSize * 0.85)), baseSpeed, spawnDur);
       }
@@ -431,9 +431,9 @@ export class PacifismGame {
         this.spawnCornerSwarm(half, baseSpeed, spawnDur);
         this.spawnCornerSwarm(half, baseSpeed, spawnDur);
       } else if (roll < 0.72) {
-        // Opposing dual-wall crush (top+bottom or left+right)
+        // Opposing dual-wall sweep (top+bottom or left+right)
         const side = Math.random() < 0.5 ? 0 : 2;
-        const perWall = Math.min(46, Math.ceil(waveSize * 0.65));
+        const perWall = Math.min(22, Math.max(12, Math.ceil(waveSize * 0.36)));
         this.spawnPerimeterWave(perWall, baseSpeed, spawnDur, side);
         this.spawnPerimeterWave(perWall, baseSpeed, spawnDur, side + 1);
       } else if (roll < 0.88) {
@@ -499,24 +499,39 @@ export class PacifismGame {
 
   spawnPerimeterWave(count, speed, spawnDur = 0.9, forcedSide = -1) {
     const side = forcedSide >= 0 ? forcedSide : Math.floor(Math.random() * 4);
-    for (let i = 0; i < count; i++) {
-      const f = (i + 0.5) / count;
+    const isHorizontal = side === 0 || side === 1;
+    const wallLen = isHorizontal ? ARENA_W - 110 : ARENA_H - 110;
+    const wallSpawnDur = Math.max(spawnDur + 0.3, 1.1);
+    const effectiveCount = isHorizontal ? count : Math.min(count, 20);
+
+    // Guarantee wide escape gaps (~220u each): two lanes on wide top/bottom walls, one on left/right walls.
+    const gapHalfF = 110 / wallLen;
+    const gaps = isHorizontal
+      ? [0.3 + (Math.random() - 0.5) * 0.08, 0.7 + (Math.random() - 0.5) * 0.08]
+      : [0.5 + (Math.random() - 0.5) * 0.24];
+
+    for (let i = 0; i < effectiveCount; i++) {
+      const f = (i + 0.5) / effectiveCount;
+      if (gaps.some((g) => Math.abs(f - g) < gapHalfF)) continue;
+
       let x, y;
       if (side === 0) {
-        x = 55 + f * (ARENA_W - 110);
-        y = 52 + (Math.random() - 0.5) * 26;
+        x = 55 + f * wallLen;
+        y = 52 + (Math.random() - 0.5) * 24;
       } else if (side === 1) {
-        x = 55 + f * (ARENA_W - 110);
-        y = ARENA_H - 52 + (Math.random() - 0.5) * 26;
+        x = 55 + f * wallLen;
+        y = ARENA_H - 52 + (Math.random() - 0.5) * 24;
       } else if (side === 2) {
-        x = 52 + (Math.random() - 0.5) * 26;
-        y = 55 + f * (ARENA_H - 110);
+        x = 52 + (Math.random() - 0.5) * 24;
+        y = 55 + f * wallLen;
       } else {
-        x = ARENA_W - 52 + (Math.random() - 0.5) * 26;
-        y = 55 + f * (ARENA_H - 110);
+        x = ARENA_W - 52 + (Math.random() - 0.5) * 24;
+        y = 55 + f * wallLen;
       }
-      if (Math.hypot(x - this.player.x, y - this.player.y) < 185) continue;
-      this.enemies.push(new BlueDiamond(x, y, speed * (0.95 + Math.random() * 0.1), spawnDur));
+      if (Math.hypot(x - this.player.x, y - this.player.y) < 220) continue;
+      this.enemies.push(
+        new BlueDiamond(x, y, speed * (0.90 + Math.random() * 0.08), wallSpawnDur)
+      );
     }
   }
 
