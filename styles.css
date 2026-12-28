@@ -231,13 +231,19 @@ body {
 
 .hud-controls {
   position: fixed;
-  left: 14px;
-  bottom: 12px;
+  left: max(14px, calc(env(safe-area-inset-left, 0px) + 12px));
+  bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) + 10px));
   display: flex;
   gap: 5px;
   pointer-events: auto;
   opacity: 0.32;
   transition: opacity 0.18s ease;
+}
+
+@media (pointer: coarse), (hover: none) {
+  .hud-controls {
+    opacity: 0.56;
+  }
 }
 
 .hud-controls:hover {
@@ -1173,9 +1179,19 @@ body {
     font-size: 10px;
   }
 
+  .hud-controls {
+    left: max(28px, calc(env(safe-area-inset-left, 0px) + 20px));
+    bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) + 18px));
+  }
+
+  .perf-hud {
+    left: max(28px, calc(env(safe-area-inset-left, 0px) + 20px));
+    bottom: max(64px, calc(env(safe-area-inset-bottom, 0px) + 60px));
+  }
+
   .touch-joystick {
-    right: calc(80px + env(safe-area-inset-right, 0px));
-    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    right: calc(108px + env(safe-area-inset-right, 0px));
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
 
   .joystick-base {
