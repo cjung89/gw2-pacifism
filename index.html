@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=22" />
+  <link rel="stylesheet" href="styles.css?v=23" />
 </head>
 <body>
   <div id="game-shell">
@@ -53,6 +53,14 @@
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="6" y="3" width="12" height="18" rx="6" />
             <line x1="12" y1="7" x2="12" y2="11" />
+          </svg>
+        </button>
+        <button id="btn-track" class="icon-btn" title="Switch Soundtrack (T)" aria-label="Switch Soundtrack">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9" />
+            <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+            <polyline points="7 23 3 19 7 15" />
+            <path d="M21 13v2a4 4 0 0 1-4 4H3" />
           </svg>
         </button>
         <button id="btn-music" class="icon-btn active" title="Toggle Synth Music (M)" aria-label="Toggle Music">
@@ -159,12 +167,20 @@
           <span class="sep">•</span>
           <span><kbd>MOUSE HOLD</kbd> or <kbd>C</kbd> Analog Steer</span>
           <span class="sep">•</span>
-          <span><kbd>GAMEPAD</kbd> Left Stick</span>
+          <span><kbd>T</kbd> Track</span>
           <span class="sep">•</span>
           <span><kbd>P</kbd> Pause</span>
         </div>
 
         <div class="title-util-row">
+          <button id="btn-title-track" class="btn-util-sm" type="button" title="Switch Soundtrack (T)" aria-label="Switch Soundtrack">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M9 18V5l12-2v13" />
+              <circle cx="6" cy="18" r="3" />
+              <circle cx="18" cy="16" r="3" />
+            </svg>
+            <span id="title-track-label">TRACK: INDIE SYNTH</span>
+          </button>
           <button id="btn-title-reload" class="btn-util-sm btn-reload" type="button" title="Clear cache and reload latest version" aria-label="Reload and update app">
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="23 4 23 10 17 10" />
@@ -190,6 +206,7 @@
         <div class="button-stack">
           <button id="btn-resume" class="btn-primary">RESUME <span class="key-hint">ESC / P</span></button>
           <button id="btn-pause-restart" class="btn-secondary">RESTART RUN <span class="key-hint">R</span></button>
+          <button id="btn-pause-track" class="btn-ghost" type="button"><span id="pause-track-label">TRACK: INDIE SYNTH</span> <span class="key-hint">T</span></button>
           <button id="btn-pause-menu" class="btn-ghost">MAIN MENU</button>
           <button id="btn-pause-reload" class="btn-ghost btn-reload" type="button" title="Clear cache and reload latest version">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -277,6 +294,6 @@
     </div>
   </div>
 
-  <script type="module" src="src/main.js?v=32"></script>
+  <script type="module" src="src/main.js?v=33"></script>
 </body>
 </html>

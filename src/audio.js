@@ -1,18 +1,66 @@
 // Upgraded Studio-Grade Procedural Web Audio Synthesizer & Adaptive Soundtrack for Neon Drift
-// Features:
-//  - 16-Bar (256-step) evolving C-major indietronica synth arrangement at 88 BPM
-//  - Transcribed from the 4/4 Violin + Violoncello score (C -> Em/Am -> F -> G/Em)
-//  - Procedural stereo hall reverb (ConvolverNode) + tempo-synced dotted-8th stereo ping-pong delay
-//  - Kick-triggered sidechain pumping bus, octave-jumping analog bass, shimmering double-stop plucks & lead
-//  - Key-matched SFX (C major / A minor pentatonic geom chimes & blast chords) that harmonize with the track
+// Includes two switchable soundtracks with automatic key-matched SFX:
+//  - 'synth':  16-Bar (256-step) 88 BPM C-major indietronica arrangement (default)
+//  - 'trance': 32-Bar (512-step) 136 BPM C-minor / Eb-major arcade trance arrangement (original)
 
-const BPM = 88;
-const STEP_DUR = 60 / BPM / 4; // ~0.1705s per 16th note
+const TRACK_STORAGE_KEY = 'neon_drift_track_v1';
+const TRACKS = {
+  synth:  { id: 'synth',  label: 'INDIE SYNTH',   bpm: 88,  stepDur: 60 / 88 / 4,  cycleSteps: 256 },
+  trance: { id: 'trance', label: 'ARCADE TRANCE', bpm: 136, stepDur: 60 / 136 / 4, cycleSteps: 512 },
+};
 
 // MIDI note number -> Hz
 function midiHz(note) {
   return 440 * Math.pow(2, (note - 69) / 12);
 }
+
+// Original 8-Bar Uplifting Arcade Trance Progression in C minor / Eb major
+const TRANCE_BARS = [
+  { root: 36, bass: 36, pad: [60, 63, 67, 70, 74], arp: [60, 63, 67, 70, 72, 74, 75, 79] }, // Cm9
+  { root: 32, bass: 32, pad: [56, 60, 63, 67, 72], arp: [56, 60, 63, 67, 68, 72, 75, 79] }, // Abmaj7
+  { root: 39, bass: 39, pad: [58, 63, 65, 67, 70], arp: [63, 65, 67, 70, 72, 75, 77, 79] }, // Eb(add9)
+  { root: 34, bass: 34, pad: [58, 60, 62, 65, 70], arp: [58, 62, 65, 67, 70, 72, 74, 77] }, // Bb(add9)
+  { root: 36, bass: 36, pad: [60, 63, 67, 70, 74], arp: [60, 63, 67, 70, 72, 74, 75, 79] }, // Cm9
+  { root: 32, bass: 32, pad: [56, 60, 63, 67, 72], arp: [56, 60, 63, 67, 68, 72, 75, 79] }, // Abmaj7
+  { root: 41, bass: 41, pad: [56, 60, 63, 65, 67], arp: [53, 56, 60, 63, 65, 67, 68, 72] }, // Fm9
+  { root: 43, bass: 43, pad: [55, 60, 62, 65, 71], arp: [55, 59, 62, 65, 67, 71, 74, 77] }, // G7sus4 -> G7
+];
+
+const TRANCE_LEAD_MELODY = (() => {
+  const m = new Array(128).fill(null);
+  const put = (step, note, len = 3) => { m[step] = [note, len]; };
+  // Bar 0 (Cm9)
+  put(0, 79, 3); put(3, 75, 3); put(6, 74, 2); put(8, 72, 4); put(12, 74, 2); put(14, 75, 2);
+  // Bar 1 (Abmaj7)
+  put(16, 79, 4); put(20, 75, 2); put(22, 72, 4); put(26, 70, 3); put(30, 72, 2);
+  // Bar 2 (Ebadd9)
+  put(32, 75, 3); put(35, 79, 3); put(38, 82, 4); put(42, 79, 3); put(46, 77, 2);
+  // Bar 3 (Bbadd9)
+  put(48, 74, 6); put(54, 75, 2); put(56, 77, 4); put(60, 75, 2); put(62, 74, 2);
+  // Bar 4 (Cm9 - climbs higher!)
+  put(64, 79, 3); put(67, 82, 3); put(70, 84, 4); put(74, 82, 3); put(78, 79, 2);
+  // Bar 5 (Abmaj7)
+  put(80, 84, 4); put(84, 82, 2); put(86, 79, 4); put(90, 75, 3); put(94, 79, 2);
+  // Bar 6 (Fm9)
+  put(96, 80, 3); put(99, 79, 3); put(102, 77, 3); put(105, 75, 3); put(108, 77, 4);
+  // Bar 7 (G7 - dramatic turnaround back to Cm9)
+  put(112, 79, 4); put(116, 77, 2); put(118, 74, 4); put(122, 71, 3); put(126, 74, 2);
+  return m;
+})();
+
+const TRANCE_BREAKDOWN_BELLS = (() => {
+  const b = new Array(128).fill(null);
+  const put = (step, note) => { b[step] = note; };
+  put(0, 84); put(6, 79); put(12, 82);
+  put(16, 79); put(22, 75); put(28, 79);
+  put(32, 82); put(38, 79); put(44, 84);
+  put(48, 86); put(54, 82); put(60, 79);
+  put(64, 84); put(68, 86); put(72, 87); put(76, 84);
+  put(80, 82); put(86, 79); put(92, 84);
+  put(96, 80); put(102, 77); put(108, 80);
+  put(112, 79); put(116, 83); put(120, 86); put(124, 91);
+  return b;
+})();
 
 // Harmony pads for the 16-bar C-major arrangement (C | Em Am | C | Em Am | C | Em Am | F | G Em | ...)
 const CHORDS = {
@@ -112,6 +160,8 @@ export class SynthAudio {
     this.drumBus = null;
     this.reverbSend = null;
     this.delaySend = null;
+    this.delayL = null;
+    this.delayR = null;
     this.sfxReverbSend = null;
     this.noiseBuffer = null;
 
@@ -120,17 +170,59 @@ export class SynthAudio {
     this.paused = false;
     this.intensity = 0;
 
+    // Active soundtrack ('synth' = 88 BPM C major, 'trance' = 136 BPM C minor / Eb major)
+    this.trackId = 'synth';
+    try {
+      const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(TRACK_STORAGE_KEY) : null;
+      if (saved && TRACKS[saved]) this.trackId = saved;
+    } catch {
+      // ignore storage errors
+    }
+
     // Rate-limiting & melodic streak state
     this.lastCascadeTime = 0;
     this.lastGeomTime = 0;
     this.geomStreak = 0;
     this.lastWaveTime = 0;
 
-    // Music sequencer state (32-bar / 512-step full cycle)
+    // Music sequencer state
     this.musicPlaying = false;
     this.seqTimer = null;
     this.nextStepTime = 0;
     this.stepIndex = 0;
+  }
+
+  getTrackMeta() {
+    return TRACKS[this.trackId] || TRACKS.synth;
+  }
+
+  getStepDur() {
+    return this.getTrackMeta().stepDur;
+  }
+
+  setTrack(trackId) {
+    if (!TRACKS[trackId]) return this.getTrackMeta();
+    this.trackId = trackId;
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.setItem(TRACK_STORAGE_KEY, trackId);
+    } catch {
+      // ignore storage errors
+    }
+    const meta = this.getTrackMeta();
+    this.stepIndex = 0;
+    if (this.ctx) {
+      const dTime = meta.stepDur * 3;
+      if (this.delayL) this.delayL.delayTime.setTargetAtTime(dTime, this.ctx.currentTime, 0.04);
+      if (this.delayR) this.delayR.delayTime.setTargetAtTime(dTime, this.ctx.currentTime, 0.04);
+      if (this.musicPlaying) {
+        this.nextStepTime = this.ctx.currentTime + 0.05;
+      }
+    }
+    return meta;
+  }
+
+  toggleTrack() {
+    return this.setTrack(this.trackId === 'synth' ? 'trance' : 'synth');
   }
 
   unlock() {
@@ -196,11 +288,13 @@ export class SynthAudio {
       this.sfxReverbSend.connect(reverb);
 
       // Tempo-Synced Dotted-8th Stereo Ping-Pong Delay
-      const dTime = STEP_DUR * 3; // Dotted 8th note (~331ms at 136 BPM)
+      const dTime = this.getStepDur() * 3;
       const delayL = this.ctx.createDelay(1.0);
       const delayR = this.ctx.createDelay(1.0);
       delayL.delayTime.value = dTime;
       delayR.delayTime.value = dTime;
+      this.delayL = delayL;
+      this.delayR = delayR;
 
       const delayFilter = this.ctx.createBiquadFilter();
       delayFilter.type = 'bandpass';
@@ -336,13 +430,14 @@ export class SynthAudio {
     this.intensity = Math.max(0, Math.min(1, val));
   }
 
-  // ---------------- KEY-MATCHED SFX (C Major / A Minor Pentatonic) ----------------
+  // ---------------- KEY-MATCHED SFX (Matches Active Track Key) ----------------
 
   playStart() {
     if (!this.ctx || !this.sfxEnabled) return;
     const now = this.ctx.currentTime;
-    // Sparkling Cmaj9 ascending fanfare
-    const notes = [midiHz(60), midiHz(64), midiHz(67), midiHz(71), midiHz(76)];
+    const notes = this.trackId === 'trance'
+      ? [midiHz(60), midiHz(67), midiHz(70), midiHz(74), midiHz(79)]
+      : [midiHz(60), midiHz(64), midiHz(67), midiHz(71), midiHz(76)];
     notes.forEach((freq, idx) => {
       const t = now + idx * 0.048;
       const osc = this.ctx.createOscillator();
@@ -443,8 +538,9 @@ export class SynthAudio {
     if (now - this.lastCascadeTime < 0.032) return;
     this.lastCascadeTime = now;
 
-    // C-major pentatonic climbing crystalline shatter ticks
-    const penta = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 86, 88];
+    const penta = this.trackId === 'trance'
+      ? [60, 63, 65, 67, 70, 72, 75, 77, 79, 82, 84, 87, 91]
+      : [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 86, 88];
     const idx = Math.min(penta.length - 1, Math.floor(totalBlastKills / 3));
     const pitch = midiHz(penta[idx]) * (1 + (Math.random() - 0.5) * 0.02);
 
@@ -467,10 +563,13 @@ export class SynthAudio {
   playMegaBlastChord(kills) {
     if (!this.ctx || !this.sfxEnabled) return;
     const now = this.ctx.currentTime;
-    // Lush Cmaj9 / Am9 chord shimmer harmonized to track
-    const chord = kills >= 40
-      ? [midiHz(60), midiHz(64), midiHz(67), midiHz(71), midiHz(74)]
-      : [midiHz(60), midiHz(64), midiHz(67), midiHz(72)];
+    const chord = this.trackId === 'trance'
+      ? (kills >= 40
+        ? [midiHz(63), midiHz(67), midiHz(70), midiHz(74), midiHz(79)]
+        : [midiHz(60), midiHz(67), midiHz(70), midiHz(75)])
+      : (kills >= 40
+        ? [midiHz(60), midiHz(64), midiHz(67), midiHz(71), midiHz(74)]
+        : [midiHz(60), midiHz(64), midiHz(67), midiHz(72)]);
     chord.forEach((freq) => {
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -499,8 +598,9 @@ export class SynthAudio {
     }
     this.lastGeomTime = now;
 
-    // C-major pentatonic bright arcade chime climb (harmonizes with music!)
-    const scale = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93];
+    const scale = this.trackId === 'trance'
+      ? [72, 74, 75, 79, 82, 84, 86, 87, 91, 94]
+      : [72, 74, 76, 79, 81, 84, 86, 88, 91, 93];
     const note = midiHz(scale[this.geomStreak % scale.length]);
     this.geomStreak = Math.min(18, this.geomStreak + Math.min(2, count));
 
@@ -530,7 +630,7 @@ export class SynthAudio {
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(midiHz(76), now);
+    osc.frequency.setValueAtTime(midiHz(this.trackId === 'trance' ? 75 : 76), now);
     osc.frequency.exponentialRampToValueAtTime(midiHz(60), now + 0.18);
 
     gain.gain.setValueAtTime(0.001, now);
@@ -588,7 +688,9 @@ export class SynthAudio {
   playMilestone() {
     if (!this.ctx || !this.sfxEnabled) return;
     const now = this.ctx.currentTime;
-    const notes = [midiHz(72), midiHz(76), midiHz(79), midiHz(81), midiHz(84), midiHz(91)];
+    const notes = this.trackId === 'trance'
+      ? [midiHz(72), midiHz(75), midiHz(79), midiHz(82), midiHz(84), midiHz(91)]
+      : [midiHz(72), midiHz(76), midiHz(79), midiHz(81), midiHz(84), midiHz(91)];
     notes.forEach((f, i) => {
       const t = now + i * 0.055;
       const osc = this.ctx.createOscillator();
@@ -606,7 +708,7 @@ export class SynthAudio {
     });
   }
 
-  // ---------------- STUDIO PROCEDURAL SOUNDTRACK (32-BAR TRANCE/ELECTRO) ----------------
+  // ---------------- DUAL SOUNDTRACK SEQUENCER ----------------
 
   startMusic() {
     if (!this.ctx || this.musicPlaying) return;
@@ -642,11 +744,12 @@ export class SynthAudio {
       this.nextStepTime = this.ctx.currentTime + 0.04;
     }
     while (this.nextStepTime < this.ctx.currentTime + 0.14) {
+      const meta = this.getTrackMeta();
       if (this.musicEnabled) {
-        this.triggerMusicStep(this.stepIndex, this.nextStepTime, STEP_DUR);
+        this.triggerMusicStep(this.stepIndex, this.nextStepTime, meta.stepDur);
       }
-      this.nextStepTime += STEP_DUR;
-      this.stepIndex = (this.stepIndex + 1) % 256; // 16 bars x 16 steps
+      this.nextStepTime += meta.stepDur;
+      this.stepIndex = (this.stepIndex + 1) % meta.cycleSteps;
     }
   }
 
@@ -656,7 +759,7 @@ export class SynthAudio {
     g.cancelScheduledValues(t);
     g.setValueAtTime(1.0, t);
     g.linearRampToValueAtTime(depth, t + 0.012);
-    g.exponentialRampToValueAtTime(1.0, t + STEP_DUR * 3.1);
+    g.exponentialRampToValueAtTime(1.0, t + this.getStepDur() * 3.1);
   }
 
   // 1. Punchy Layered Arcade Trance Kick
@@ -1050,6 +1153,132 @@ export class SynthAudio {
   }
 
   triggerMusicStep(step, t, dur) {
+    if (this.trackId === 'trance') {
+      this.triggerTranceStep(step, t, dur);
+    } else {
+      this.triggerSynthStep(step, t, dur);
+    }
+  }
+
+  // Original 32-Bar (512-step) 136 BPM C-minor / Eb-major arcade trance sequencer
+  triggerTranceStep(step, t, dur) {
+    const totalBar = Math.floor(step / 16); // 0..31
+    const section = Math.floor(totalBar / 8); // 0=Ignition, 1=Anthem, 2=Breakdown/Build, 3=Supernova
+    const barInSec = totalBar % 8; // 0..7
+    const stepInSec = step % 128; // 0..127
+    const beatStep = step % 16; // 0..15
+
+    const chord = TRANCE_BARS[barInSec];
+    const inBreakdown = section === 2;
+    const inBuild = inBreakdown && barInSec >= 4;
+    const inQuietBreak = inBreakdown && barInSec < 4;
+
+    if (!inQuietBreak) {
+      if (inBuild) {
+        if (barInSec === 4 || barInSec === 5) {
+          if (beatStep % 4 === 0) this.playKick(t, true);
+        } else if (barInSec === 6) {
+          if (beatStep % 4 === 0) this.playKick(t, false);
+        } else if (beatStep < 12 && beatStep % 2 === 0) {
+          this.playKick(t, false);
+        }
+      } else if (beatStep % 4 === 0) {
+        this.playKick(t, false);
+      }
+    } else if (this.intensity > 0.65 && beatStep % 8 === 0) {
+      this.playKick(t, true);
+    }
+
+    if (section === 1 || section === 3 || (section === 0 && barInSec >= 4)) {
+      if (beatStep === 4 || beatStep === 12) {
+        this.playSnareClap(t, section === 3 ? 1.05 : 0.88, false);
+      }
+      if (barInSec === 7 && (beatStep === 13 || beatStep === 14 || beatStep === 15)) {
+        this.playSnareClap(t, 0.65 + (beatStep - 13) * 0.16, true);
+      }
+    } else if (inBuild) {
+      if (barInSec === 4 && (beatStep === 4 || beatStep === 12)) {
+        this.playSnareClap(t, 0.72, true);
+      } else if (barInSec === 5 && beatStep % 4 === 0) {
+        this.playSnareClap(t, 0.78, true);
+      } else if (barInSec === 6 && beatStep % 2 === 0) {
+        this.playSnareClap(t, 0.68 + (beatStep / 16) * 0.25, true);
+      } else if (barInSec === 7 && beatStep < 14) {
+        this.playSnareClap(t, 0.62 + (beatStep / 14) * 0.45, true);
+      }
+    }
+
+    if (section === 2 && barInSec === 4 && beatStep === 0) {
+      this.playRiser(t, dur * 60);
+    } else if (section === 0 && barInSec === 7 && beatStep === 0) {
+      this.playRiser(t, dur * 16);
+    }
+
+    if (!inQuietBreak) {
+      if (beatStep % 4 === 2) {
+        const open = section === 1 || section === 3;
+        this.playHat(t, open, 0.78 + this.intensity * 0.22, 0.22);
+      } else if (beatStep % 2 === 1 && (section !== 0 || this.intensity > 0.25)) {
+        const vel = (section === 3 ? 0.58 : 0.40) + this.intensity * 0.22;
+        this.playHat(t, false, vel, (beatStep % 4 === 1) ? -0.35 : 0.35);
+      }
+    }
+
+    if (!inQuietBreak) {
+      const isPeak = section === 3 || this.intensity > 0.55;
+      const pattern = isPeak
+        ? [0, -1, 12, 0, -1, 0, 12, 0, 0, -1, 12, 0, -1, 0, 12, 7]
+        : [0, -1, 12, -1, -1, 0, 12, -1, 0, -1, 12, -1, -1, 0, 12, 0];
+      const semi = pattern[beatStep];
+      if (semi >= 0 && !(inBuild && barInSec === 7 && beatStep >= 12)) {
+        const boost = (inBuild ? (barInSec - 3) * 380 : 0) + (section === 3 ? 420 : 0);
+        this.playBass(t, chord.bass + semi, dur * (isPeak ? 1.05 : 1.45), boost, section === 3 ? 1.08 : 0.94);
+      }
+    }
+
+    if (beatStep === 0) {
+      if (inBreakdown) {
+        const sweep = inBuild ? 1800 + (barInSec - 3) * 650 : 2100;
+        this.playPadChord(t, chord.pad, dur * 15.8, 1.25, sweep);
+      } else if (section === 0 || section === 1) {
+        this.playPadChord(t, chord.pad, dur * 15.8, 0.92, 1850);
+      } else if (section === 3) {
+        this.playPadChord(t, chord.pad, dur * 15.8, 1.05, 2800);
+      }
+    }
+
+    if (section === 3 && (beatStep === 0 || beatStep === 3 || beatStep === 6 || beatStep === 10 || beatStep === 14)) {
+      this.playChordStab(t, chord.pad.slice(1), dur * 1.9, 0.85 + this.intensity * 0.25);
+    }
+
+    const arpIdxSeq = section === 3
+      ? [0, 2, 4, 7, 5, 3, 6, 4, 1, 3, 5, 7, 6, 4, 2, 5]
+      : [0, 1, 2, 4, 3, 2, 5, 4, 0, 2, 3, 6, 5, 4, 7, 5];
+    const arpNote = chord.arp[arpIdxSeq[beatStep]];
+    const arpPan = Math.sin(step * 0.42) * 0.62;
+    const arpVel = inQuietBreak ? 0.65 : (section === 3 ? 1.05 : 0.85);
+    if (!(section === 1 && beatStep === 0 && TRANCE_LEAD_MELODY[stepInSec])) {
+      this.playArpPluck(t, arpNote, dur * 0.95, arpPan, arpVel);
+    }
+
+    if (section === 1 || section === 3) {
+      const ev = TRANCE_LEAD_MELODY[stepInSec];
+      if (ev) {
+        const [note, lenSteps] = ev;
+        const addOctave = section === 3 || this.intensity > 0.7;
+        this.playLeadNote(t, note, dur * lenSteps * 0.94, addOctave, section === 3 ? 1.05 : 0.92);
+      }
+    }
+
+    if (inBreakdown) {
+      const bellNote = TRANCE_BREAKDOWN_BELLS[stepInSec];
+      if (bellNote) {
+        this.playBell(t, bellNote, inBuild ? 0.95 : 0.80);
+      }
+    }
+  }
+
+  triggerSynthStep(step, t, dur) {
     const bar = Math.floor(step / 16); // 0..15
     const section = Math.floor(bar / 4); // 0=Intro(1-4), 1=Swell(5-8), 2=Verse(9-12), 3=Climax(13-16)
     const barInSec = bar % 4; // 0..3

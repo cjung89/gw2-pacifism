@@ -586,7 +586,9 @@ body {
 .title-util-row {
   margin-top: 12px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 8px;
 }
 
 .btn-util-sm {
