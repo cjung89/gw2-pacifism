@@ -11,7 +11,7 @@ import {
   pointToSegmentDistSq,
   segmentsIntersect,
   getMedalForScore,
-} from './entities.js?v=23';
+} from './entities.js?v=24';
 import { NeonGrid } from './grid.js?v=20';
 import { ParticleSystem } from './particles.js?v=20';
 

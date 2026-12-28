@@ -90,8 +90,8 @@ export class Player {
     const targetVx = mag > 0.001 ? (moveX / mag) * this.maxSpeed * clampedMag : 0;
     const targetVy = mag > 0.001 ? (moveY / mag) * this.maxSpeed * clampedMag : 0;
 
-    // Calmer response at small deflections for fine weaving; full 16.5 snap at full stick.
-    const response = mag > 0.05 ? 9.5 + 7.0 * clampedMag : 13.0;
+    // Slightly calmer at small deflections for weaving, still crisp (full 16.5 at full stick).
+    const response = mag > 0.05 ? 12.5 + 4.0 * clampedMag : 13.0;
     const lerp = 1 - Math.exp(-response * dt);
     this.vx += (targetVx - this.vx) * lerp;
     this.vy += (targetVy - this.vy) * lerp;
