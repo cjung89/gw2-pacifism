@@ -1695,10 +1695,10 @@ export class WebGPUHDRRenderer {
     if (parts.length === 3) this.flashRGB = parts;
   }
 
-  updateCamera(dt, player) {
+  updateCamera(dt, player, followRate = 5.0) {
     const targetX = player ? (player.x - this.arenaW * 0.5) * 0.52 : 0;
     const targetY = player ? (player.y - this.arenaH * 0.5) * 0.52 : 0;
-    const lerp = 1 - Math.exp(-5.0 * dt);
+    const lerp = 1 - Math.exp(-followRate * dt);
     this.camX += (targetX - this.camX) * lerp;
     this.camY += (targetY - this.camY) * lerp;
 
