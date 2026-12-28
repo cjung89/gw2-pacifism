@@ -3,7 +3,7 @@
 import { ARENA_W, ARENA_H, getMedalForScore, getNextMedal } from './entities.js?v=24';
 import { WebGPUHDRRenderer } from './renderer-webgpu.js?v=21';
 import { MAX_PARTICLES } from './particles.js?v=20';
-import { SynthAudio } from './audio.js?v=21';
+import { SynthAudio } from './audio.js?v=22';
 import { InputController } from './input.js?v=27';
 import { PacifismGame } from './game.js?v=25';
 
@@ -55,6 +55,11 @@ const btnPauseRestart = document.getElementById('btn-pause-restart');
 const btnPauseMenu = document.getElementById('btn-pause-menu');
 const btnTitleReload = document.getElementById('btn-title-reload');
 const btnPauseReload = document.getElementById('btn-pause-reload');
+const btnTrack = document.getElementById('btn-track');
+const btnTitleTrack = document.getElementById('btn-title-track');
+const btnPauseTrack = document.getElementById('btn-pause-track');
+const titleTrackLabel = document.getElementById('title-track-label');
+const pauseTrackLabel = document.getElementById('pause-track-label');
 const btnRetry = document.getElementById('btn-retry');
 const btnGoMenu = document.getElementById('btn-go-menu');
 const btnPause = document.getElementById('btn-pause');
@@ -123,6 +128,8 @@ async function boot() {
         }
       } else if (code === 'KeyM') {
         toggleMusic();
+      } else if (code === 'KeyT') {
+        toggleTrack();
       } else if (code === 'KeyN') {
         toggleSfx();
       } else if (code === 'KeyC') {
@@ -256,12 +263,32 @@ async function boot() {
 
   refreshTitleBest();
 
+  function syncTrackUI() {
+    const meta = audio.getTrackMeta();
+    const label = `TRACK: ${meta.label}`;
+    if (titleTrackLabel) titleTrackLabel.textContent = label;
+    if (pauseTrackLabel) pauseTrackLabel.textContent = label;
+    if (btnTrack) {
+      btnTrack.title = `Switch Soundtrack (T) — ${meta.label}`;
+      btnTrack.classList.toggle('active', meta.id === 'trance');
+    }
+  }
+
+  function toggleTrack() {
+    audio.unlock();
+    const meta = audio.toggleTrack();
+    syncTrackUI();
+    showToast(`TRACK: ${meta.label} (${meta.bpm} BPM)`);
+  }
+
+  syncTrackUI();
+
   function toggleMusic() {
     audio.unlock();
     const next = !audio.musicEnabled;
     audio.setMusicEnabled(next);
     btnMusic.classList.toggle('active', next);
-    showToast(next ? 'SYNTH SOUNDTRACK: ON' : 'SYNTH SOUNDTRACK: OFF');
+    showToast(next ? `SOUNDTRACK: ${audio.getTrackMeta().label}` : 'SYNTH SOUNDTRACK: OFF');
   }
 
   function toggleSfx() {
@@ -355,6 +382,9 @@ async function boot() {
     else if (game.mode === 'paused') game.resume();
   });
   btnMusic.addEventListener('click', toggleMusic);
+  if (btnTrack) btnTrack.addEventListener('click', toggleTrack);
+  if (btnTitleTrack) btnTitleTrack.addEventListener('click', toggleTrack);
+  if (btnPauseTrack) btnPauseTrack.addEventListener('click', toggleTrack);
   btnSfx.addEventListener('click', toggleSfx);
   btnMouseMode.addEventListener('click', toggleMouseMode);
   if (btnPerf) btnPerf.addEventListener('click', togglePerfHud);
