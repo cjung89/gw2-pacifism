@@ -4,7 +4,7 @@ import { ARENA_W, ARENA_H, getMedalForScore, getNextMedal } from './entities.js?
 import { WebGPUHDRRenderer } from './renderer-webgpu.js?v=21';
 import { MAX_PARTICLES } from './particles.js?v=20';
 import { SynthAudio } from './audio.js?v=20';
-import { InputController } from './input.js?v=26';
+import { InputController } from './input.js?v=27';
 import { PacifismGame } from './game.js?v=25';
 
 const gameShell = document.getElementById('game-shell');

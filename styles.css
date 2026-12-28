@@ -921,10 +921,9 @@ body {
   background: radial-gradient(
     circle,
     rgba(34, 211, 255, 0.06) 0%,
-    rgba(34, 211, 255, 0.06) 48.5%,
-    rgba(159, 241, 255, 0.28) 49.5%,
-    rgba(159, 241, 255, 0.28) 51%,
-    rgba(4, 10, 26, 0.34) 52%,
+    rgba(34, 211, 255, 0.06) 68%,
+    rgba(159, 241, 255, 0.30) 69%,
+    rgba(159, 241, 255, 0.30) 71%,
     rgba(4, 10, 26, 0.34) 72%,
     rgba(34, 211, 255, 0.18) 100%
   );
@@ -1264,8 +1263,8 @@ body {
   }
 
   .touch-joystick {
-    right: calc(108px + env(safe-area-inset-right, 0px));
-    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    right: calc(114px + env(safe-area-inset-right, 0px));
+    bottom: calc(104px + env(safe-area-inset-bottom, 0px));
   }
 
   .joystick-base {
