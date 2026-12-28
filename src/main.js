@@ -1,4 +1,4 @@
-// Main entrypoint: pure WebGPU HDR Compute engine for Geometry Wars 2: Pacifism
+// Main entrypoint: pure WebGPU HDR Compute engine for Neon Drift
 
 import { ARENA_W, ARENA_H, getMedalForScore, getNextMedal } from './entities.js?v=24';
 import { WebGPUHDRRenderer } from './renderer-webgpu.js?v=21';
@@ -461,7 +461,7 @@ async function boot() {
 
   requestAnimationFrame(loop);
 
-  window.__GW2_PACIFISM__ = { game, renderer, rendererType, input, audio };
+  window.__NEON_DRIFT__ = { game, renderer, rendererType, input, audio };
 }
 
 boot();
