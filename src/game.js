@@ -267,7 +267,7 @@ export class PacifismGame {
     if (this.mode === 'title') {
       this.updateAttract(dt);
       this.grid.update(dt);
-      this.renderer.updateCamera(dt, null);
+      this.renderer.updateCamera(dt, null, 2.0);
       return;
     }
 
@@ -278,7 +278,8 @@ export class PacifismGame {
       this.updateShockwaves(slowDt, true);
       this.updatePopups(dt);
       this.grid.update(dt);
-      this.renderer.updateCamera(dt, null);
+      // Stay framed on the death explosion instead of snapping away to center
+      this.renderer.updateCamera(dt, this.player, 2.5);
       if (this.dyingTimer <= 0) {
         this.finishGameOver();
       }
@@ -289,7 +290,8 @@ export class PacifismGame {
       this.particleSystem.update(dt * 0.55, this.grid);
       this.updatePopups(dt);
       this.grid.update(dt);
-      this.renderer.updateCamera(dt, null);
+      // Gentle, slow drift back toward center behind the Game Over overlay
+      this.renderer.updateCamera(dt, null, 0.75);
       return;
     }
 
