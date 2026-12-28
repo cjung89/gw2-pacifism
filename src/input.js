@@ -23,6 +23,7 @@ export class InputController {
     this.touchVecY = 0;
     this.touchMag = 0;
     this.joystickMaxRadius = 82;
+    this.joystickFullSpeedRadius = 57;
     this.joystickDeadzone = 6;
     this.joystickGrabRadius = 230;
 
@@ -38,6 +39,8 @@ export class InputController {
     const radius = this.callbacks.getJoystickRadius();
     if (!Number.isFinite(radius) || radius < 30) return;
     this.joystickMaxRadius = radius;
+    // Reach 100% speed at 70% of the visual ring so screen edges/bezels never block full speed.
+    this.joystickFullSpeedRadius = Math.max(24, Math.round(radius * 0.7));
     this.joystickDeadzone = Math.max(4, Math.round(radius * 0.07));
     this.joystickGrabRadius = Math.max(150, Math.round(radius * 2.8));
   }
@@ -95,11 +98,9 @@ export class InputController {
     this.touchKnobY = dy;
 
     if (dist > this.joystickDeadzone) {
-      const raw = Math.min(
-        1,
-        (dist - this.joystickDeadzone) / (this.joystickMaxRadius - this.joystickDeadzone)
-      );
-      // Balanced curve: smoother inner control without feeling sluggish (0.39 at half stick).
+      const span = Math.max(1, this.joystickFullSpeedRadius - this.joystickDeadzone);
+      const raw = Math.min(1, (dist - this.joystickDeadzone) / span);
+      // Balanced curve: smoother inner control without feeling sluggish (0.39 at half range).
       const scaled = 0.55 * raw + 0.45 * raw * raw;
       this.touchVecX = (dx / dist) * scaled;
       this.touchVecY = (dy / dist) * scaled;
@@ -165,16 +166,11 @@ export class InputController {
         }
         e.preventDefault();
         this.touchPointerId = e.pointerId;
-        // Relative landing neutral: wherever the thumb lands inside the corner grab zone
-        // starts at (0, 0) so off-center taps never jerk the ship.
-        this.touchOriginX = e.clientX;
-        this.touchOriginY = e.clientY;
-        this.touchKnobX = 0;
-        this.touchKnobY = 0;
-        this.touchVecX = 0;
-        this.touchVecY = 0;
-        this.touchMag = 0;
-        this.emitJoystickState();
+        // Keep origin locked to the fixed ring center so lifting and putting your thumb
+        // back down in the same spot reproduces the exact same direction and speed.
+        this.touchOriginX = origin.x;
+        this.touchOriginY = origin.y;
+        this.updateTouchJoystick(e.clientX, e.clientY);
         return;
       }
 
